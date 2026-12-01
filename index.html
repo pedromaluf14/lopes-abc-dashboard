@@ -795,7 +795,7 @@
   const PRODUCTS = [
     { slug:'start-joy',             label:'Start Joy',              campaign:'FB-STO-INC-LUZIAC_StartJoy-SBC_emp_000242_prod_REM23332',         seedTotal:20428 },
     { slug:'landscape',             label:'Landscape',              campaign:'FB-STO-INC-LUZIAC_Landscape-STA_emp_000242_prod_REM24165',        seedTotal:29494 },
-    { slug:'ilha-murano',           label:'Ilha Murano',            campaign:'FB-STO-INC-LUZIAC_IlhaMurano-STA_emp_000242_prod_REM22567',       seedTotal:20633 },
+    { slug:'ilha-murano',           label:'Ilha Murano',            campaign:'FB-STO-INC-LUZIAC_IlhaMurano-STA_emp_000242_prod_REM22567', alsoCampaigns:['FB-STO-INC-BN-LUZIAC_IlhaMurano-STA_emp_000242_prod_REM22567'], seedTotal:20633 }, // campanha renomeada com "BN" em nov/2026: continua sendo do produto; só os conjuntos "(BLACK NOVEMBER)" vão para a verba da promoção
     { slug:'opera',                 label:'Opera',                  campaign:'FB-STO-INC-LUZIAC_Opera-SCS_emp_000242_prod_REM24858',            seedTotal:25705 },
     { slug:'portugal',              label:'Portugal',               campaign:'FB-STO-INC-LUZIAC_Portugal-STA_emp_000242_prod_REM25568',         seedTotal:18920  },
     { slug:'ita-jardim',            label:'Ita Jardim',             campaign:'FB-STO-INC-LUZIAC_ItaJardim-STA_emp_000242_prod_REM24880',        seedTotal:37760 },
@@ -897,7 +897,11 @@
   }
   const hasBNMark = c => /(^|[-_\s])BN([-_\s]|$)/.test(c);
   // a campanha inteira é Black November? (marcador no nome ou produto exclusivo da promoção)
+  // campanhas de produto regular (campaign/alsoCampaigns em PRODUCTS) nunca contam inteiras como Black November,
+  // mesmo com "BN" no nome — nelas só os conjuntos com "black" no nome vão para a verba da promoção.
+  const REGULAR_CAMPAIGNS = new Set(PRODUCTS.flatMap(p => [p.campaign].concat(p.alsoCampaigns || [])));
   function isBNCampaign(c){
+    if(REGULAR_CAMPAIGNS.has(c)) return false;
     if(/black/i.test(c) || hasBNMark(c)) return true;
     const p = bnProductOf(c);
     return !!(p && p.exclusive);

@@ -793,14 +793,17 @@
 <script>
 (function(){
   const PRODUCTS = [
-    { slug:'start-joy',             label:'Start Joy',              campaign:'FB-STO-INC-LUZIAC_StartJoy-SBC_emp_000242_prod_REM23332',         seedTotal:20428 },
-    { slug:'landscape',             label:'Landscape',              campaign:'FB-STO-INC-LUZIAC_Landscape-STA_emp_000242_prod_REM24165',        seedTotal:29494 },
+    { slug:'start-joy',             label:'Start Joy',              campaign:'FB-STO-INC-LUZIAC_StartJoy-SBC_emp_000242_prod_REM23332',         seedTotal:23038 },
+    { slug:'landscape',             label:'Landscape',              campaign:'FB-STO-INC-LUZIAC_Landscape-STA_emp_000242_prod_REM24165',        seedTotal:33844 },
     { slug:'ilha-murano',           label:'Ilha Murano',            campaign:'FB-STO-INC-LUZIAC_IlhaMurano-STA_emp_000242_prod_REM22567', alsoCampaigns:['FB-STO-INC-BN-LUZIAC_IlhaMurano-STA_emp_000242_prod_REM22567'], seedTotal:20633 }, // campanha renomeada com "BN" em nov/2026: continua sendo do produto; só os conjuntos "(BLACK NOVEMBER)" vão para a verba da promoção
-    { slug:'opera',                 label:'Opera',                  campaign:'FB-STO-INC-LUZIAC_Opera-SCS_emp_000242_prod_REM24858',            seedTotal:25705 },
-    { slug:'portugal',              label:'Portugal',               campaign:'FB-STO-INC-LUZIAC_Portugal-STA_emp_000242_prod_REM25568',         seedTotal:18920  },
-    { slug:'ita-jardim',            label:'Ita Jardim',             campaign:'FB-STO-INC-LUZIAC_ItaJardim-STA_emp_000242_prod_REM24880',        seedTotal:37760 },
-    { slug:'meritt',                label:'Meritt',                 campaign:'FB-STO-LPS-LUZIAC_Meritt-STA', alsoCampaigns:['FB-STO-LPS-1LUZIAC_Meritt-STA_emp_000242_prod_REM25260','FB-STO-LPS-LUZIAC_Meritt-STA_emp_000242_prod_REM25260'],           seedTotal:29265 },
-    { slug:'motiro-parque-central', label:'Motiró Parque Central',  campaign:'FB-STO-INC-LUZIAC_MotiroParqueCentral-STA_emp_000242_prod_REM21670', seedTotal:16340 },
+    { slug:'opera',                 label:'Opera',                  campaign:'FB-STO-INC-LUZIAC_Opera-SCS_emp_000242_prod_REM24858',            seedTotal:30055 },
+    { slug:'portugal',              label:'Portugal',               campaign:'FB-STO-INC-LUZIAC_Portugal-STA_emp_000242_prod_REM25568',         seedTotal:22400  },
+    { slug:'ita-jardim',            label:'Ita Jardim',             campaign:'FB-STO-INC-LUZIAC_ItaJardim-STA_emp_000242_prod_REM24880',        seedTotal:42110 },
+    { slug:'meritt',                label:'Meritt',                 campaign:'FB-STO-LPS-LUZIAC_Meritt-STA', alsoCampaigns:['FB-STO-LPS-1LUZIAC_Meritt-STA_emp_000242_prod_REM25260','FB-STO-LPS-LUZIAC_Meritt-STA_emp_000242_prod_REM25260'],           seedTotal:33615 },
+    { slug:'motiro-parque-central', label:'Motiró Parque Central',  campaign:'FB-STO-INC-LUZIAC_MotiroParqueCentral-STA_emp_000242_prod_REM21670', seedTotal:18080 },
+    // Le Rêve: verba regular a partir de 10/12/2026. A campanha é achada pelo nome ("LeReve", sem "BN"/"Black");
+    // a campanha BN da Black November continua só na Black November. Investido conta a partir de verbaFrom.
+    { slug:'le-reve',               label:'Le Rêve',                campaign:'(aguardando campanha Le Rêve)', match:'lereve', verbaFrom:'2026-12-10', seedTotal:1740 },
   ];
 
   // Gasto acumulado em campanhas anteriores a 2026 (fora do período que puxamos do
@@ -816,7 +819,8 @@
   // que conta pra Investido/Saldo/Progresso na aba Verbas.
   function ytdSpend(slug){
     const doc = metricsCache[slug];
-    return doc && doc.daily ? doc.daily.reduce((s,r)=>s+(r.spend||0), 0) : 0;
+    const pr = PRODUCTS.find(x=>x.slug===slug), from = (pr && pr.verbaFrom) || '';
+    return doc && doc.daily ? doc.daily.filter(r => r.d >= from).reduce((s,r)=>s+(r.spend||0), 0) : 0;
   }
   // Gasto do dia mais recente disponível (hoje, somando o gasto já registrado nos
   // conjuntos do produto) — mostrado na aba Verbas como referência diária, sem
@@ -840,14 +844,16 @@
   // aporte. Padrão: renovação dia 10 de cada mês; alguns produtos recebem
   // adiantado e ficam com a data mais à frente que os demais.
   const VERBA_VALID_UNTIL = {
-    'start-joy':             '2026-12-10',
-    'landscape':             '2026-12-10',
+    // 10/12/2026: aportes de dezembro lançados (líquido de 13% de imposto do Meta)
+    'start-joy':             '2027-01-10',
+    'landscape':             '2027-01-10',
     'ilha-murano':           '2026-11-10',
-    'opera':                 '2026-12-10',
-    'portugal':              '2026-11-10',
-    'ita-jardim':            '2026-12-10',
-    'meritt':                '2026-12-10',
-    'motiro-parque-central': '2026-12-10',
+    'opera':                 '2027-01-10',
+    'portugal':              '2027-01-10',
+    'ita-jardim':            '2027-01-10',
+    'meritt':                '2027-01-10',
+    'motiro-parque-central': '2027-01-10',
+    'le-reve':               '2027-01-10',
   };
   const BRL = n => (n||0).toLocaleString('pt-BR', {style:'currency', currency:'BRL'});
   const INT = n => Math.round(n||0).toLocaleString('pt-BR');
@@ -1548,7 +1554,7 @@
     // verba regular NÃO inclui o que foi gasto em conjuntos/campanhas de Black November
     PRODUCTS.filter(p=>!p.semVerba).forEach(p=>{
       const cs = prodCampaigns(p.slug), today = todayLocal();
-      paintVerbaRow(p.slug, ytdSpend(p.slug) - bnSpendInCampaigns(cs), todaySpend(p.slug) - bnSpendInCampaigns(cs, today, today));
+      paintVerbaRow(p.slug, ytdSpend(p.slug) - bnSpendInCampaigns(cs, p.verbaFrom), Math.max(0, todaySpend(p.slug) - bnSpendInCampaigns(cs, today, today)));
     });
     renderBlackNovember();
   }
@@ -1895,6 +1901,12 @@
     // Soma as campanhas listadas em campaign + alsoCampaigns.
     const all = raw.campaigns || {};
     RAW_CAMPAIGNS = all;
+    // produtos com "match": todas as campanhas com esse trecho no nome que NÃO são de Black November
+    PRODUCTS.forEach(p => {
+      if(!p.match) return;
+      const found = Object.keys(all).filter(c => normKey(c).includes(p.match) && !hasBNMark(c) && !/black/i.test(c)).sort();
+      if(found.length){ p.campaign = found[0]; p.alsoCampaigns = found.slice(1); found.forEach(c => REGULAR_CAMPAIGNS.add(c)); }
+    });
     PRODUCTS.forEach(p => {
       const docs = [p.campaign].concat(p.alsoCampaigns || []).map(c => all[c]).filter(Boolean);
       if(!docs.length){ metricsCache[p.slug] = undefined; return; }

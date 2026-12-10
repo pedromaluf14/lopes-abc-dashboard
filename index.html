@@ -895,7 +895,7 @@
     { label:'Ilha de Santorino',  budget:2175.00, keys:['ilhadesantorin','ilhasantorin'], exclusive:true },
     { label:'Ilha de Murano',     budget:2175.00, keys:['ilhademurano','ilhamurano'] },   // só conjuntos "(BLACK NOVEMBER)"
   ];
-  let BN = { from:'2026-11-01', to:'2026-12-10', rows:[] };
+  let BN = { from:'2026-11-01', to:'2026-12-31', rows:[] }; // promoção até 10/12; quem tem saldo BN segue contando até a verba acabar
   const normKey = s => String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
   function bnProductOf(campaign){
     const k = normKey(campaign);
@@ -1609,7 +1609,7 @@
       <td class="num-col num">${BRL(tot.spend)}</td><td class="num-col num">${BRL(tot.today)}</td>
       <td class="num-col num">${BRL(tot.budget - tot.spend)}</td><td class="num-col num">${INT(tot.leads)}</td><td></td></tr>`);
     tbody.innerHTML = rows.join('');
-    document.getElementById('bnPeriod').textContent = `${fmtDatePt(BN.from)} a ${fmtDatePt(BN.to)}`;
+    document.getElementById('bnPeriod').textContent = `promoção de ${fmtDatePt(BN.from)} a 10/12/2026 · quem tem saldo segue rodando até a verba acabar`;
   }
 
   /* ---------------- boot / refresh ---------------- */

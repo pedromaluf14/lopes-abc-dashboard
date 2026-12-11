@@ -795,7 +795,6 @@
   const PRODUCTS = [
     { slug:'start-joy',             label:'Start Joy',              campaign:'FB-STO-INC-LUZIAC_StartJoy-SBC_emp_000242_prod_REM23332',         seedTotal:23038 },
     { slug:'landscape',             label:'Landscape',              campaign:'FB-STO-INC-LUZIAC_Landscape-STA_emp_000242_prod_REM24165',        seedTotal:33844 },
-    { slug:'ilha-murano',           label:'Ilha Murano',            campaign:'FB-STO-INC-LUZIAC_IlhaMurano-STA_emp_000242_prod_REM22567', alsoCampaigns:['FB-STO-INC-BN-LUZIAC_IlhaMurano-STA_emp_000242_prod_REM22567'], seedTotal:20633 }, // campanha renomeada com "BN" em nov/2026: continua sendo do produto; só os conjuntos "(BLACK NOVEMBER)" vão para a verba da promoção
     { slug:'opera',                 label:'Opera',                  campaign:'FB-STO-INC-LUZIAC_Opera-SCS_emp_000242_prod_REM24858',            seedTotal:30055 },
     { slug:'portugal',              label:'Portugal',               campaign:'FB-STO-INC-LUZIAC_Portugal-STA_emp_000242_prod_REM25568',         seedTotal:22400  },
     { slug:'ita-jardim',            label:'Ita Jardim',             campaign:'FB-STO-INC-LUZIAC_ItaJardim-STA_emp_000242_prod_REM24880',        seedTotal:42110 },
@@ -804,6 +803,12 @@
     // Le Rêve: verba regular a partir de 10/12/2026. A campanha é achada pelo nome ("LeReve", sem "BN"/"Black");
     // a campanha BN da Black November continua só na Black November. Investido conta a partir de verbaFrom.
     { slug:'le-reve',               label:'Le Rêve',                campaign:'(aguardando campanha Le Rêve)', match:'lereve', verbaFrom:'2026-12-10', seedTotal:1740 },
+  ];
+  // Produtos tirados do painel principal (Resumo, Produtos, Verbas), mas cujas campanhas continuam
+  // sendo regulares (não viram Black November) e seguem somando na Visão geral como "encerrada".
+  // Ilha Murano: removido do painel principal em 11/12/2026; os conjuntos "(BLACK NOVEMBER)" seguem na aba Black November.
+  const RETIRED_PRODUCTS = [
+    { slug:'ilha-murano',           label:'Ilha Murano',            campaign:'FB-STO-INC-LUZIAC_IlhaMurano-STA_emp_000242_prod_REM22567', alsoCampaigns:['FB-STO-INC-BN-LUZIAC_IlhaMurano-STA_emp_000242_prod_REM22567'], seedTotal:20633, encerrada:true }, // campanha renomeada com "BN" em nov/2026: continua sendo do produto; só os conjuntos "(BLACK NOVEMBER)" vão para a verba da promoção
   ];
 
   // Gasto acumulado em campanhas anteriores a 2026 (fora do período que puxamos do
@@ -882,17 +887,17 @@
   //   3) é campanha de um produto exclusivo da promoção (exclusive:true) — todo o gasto dele desde 01/11.
   // keys = trecho do nome da campanha, sem acento/espaço, que liga o gasto ao produto.
   const BN_PRODUCTS = [
-    { label:'Tekoa',              budget:2175.00, keys:['tekoa'], exclusive:true },
-    { label:'Forma',              budget:2175.00, keys:['forma'] },                       // só a campanha "BN" (a antiga é regular)
+    { label:'Tekoa',              budget:2175.00, keys:['tekoa'], exclusive:true , encerrado:true },
+    { label:'Forma',              budget:2175.00, keys:['forma'] , encerrado:true },                       // só a campanha "BN" (a antiga é regular)
     { label:'Fontello',           budget:3045.00, keys:['fontello','fontelo'], exclusive:true },
-    { label:'Le Rêve',            budget:2175.00, keys:['lereve'], exclusive:true },
-    { label:'New Way',            budget:2175.00, keys:['newway'], exclusive:true },
-    { label:'Motiró Casa Branca', budget:1594.71, keys:['motirocasabranca'], exclusive:true },
-    { label:'Jump Assunção',      budget:1594.71, keys:['jumpassuncao','jump'], exclusive:true },
+    { label:'Le Rêve',            budget:2175.00, keys:['lereve'], exclusive:true, until:'2026-12-09' }, // virou produto regular em 10/12: daí em diante o gasto vai para a verba regular (mesmo com a campanha renomeada)
+    { label:'New Way',            budget:2175.00, keys:['newway'], exclusive:true , encerrado:true },
+    { label:'Motiró Casa Branca', budget:1594.71, keys:['motirocasabranca'], exclusive:true , encerrado:true },
+    { label:'Jump Assunção',      budget:1594.71, keys:['jumpassuncao','jump'], exclusive:true , encerrado:true },
     { label:'Motiró Barcelona',   budget:1594.71, keys:['motirobarcelona'], exclusive:true },
     { label:'Wine',               budget:2175.00, keys:['wine'], exclusive:true },
-    { label:'Home Park Jardim',   budget:2175.00, keys:['homepark'], exclusive:true },
-    { label:'Ilha de Santorino',  budget:2175.00, keys:['ilhadesantorin','ilhasantorin'], exclusive:true },
+    { label:'Home Park Jardim',   budget:2175.00, keys:['homepark'], exclusive:true , encerrado:true },
+    { label:'Ilha de Santorino',  budget:2175.00, keys:['ilhadesantorin','ilhasantorin'], exclusive:true , encerrado:true },
     { label:'Ilha de Murano',     budget:2175.00, keys:['ilhademurano','ilhamurano'] },   // só conjuntos "(BLACK NOVEMBER)"
   ];
   let BN = { from:'2026-11-01', to:'2026-12-31', rows:[] }; // promoção até 10/12; quem tem saldo BN segue contando até a verba acabar
@@ -905,14 +910,19 @@
   // a campanha inteira é Black November? (marcador no nome ou produto exclusivo da promoção)
   // campanhas de produto regular (campaign/alsoCampaigns em PRODUCTS) nunca contam inteiras como Black November,
   // mesmo com "BN" no nome — nelas só os conjuntos com "black" no nome vão para a verba da promoção.
-  const REGULAR_CAMPAIGNS = new Set(PRODUCTS.flatMap(p => [p.campaign].concat(p.alsoCampaigns || [])));
+  const REGULAR_CAMPAIGNS = new Set(PRODUCTS.concat(RETIRED_PRODUCTS).flatMap(p => [p.campaign].concat(p.alsoCampaigns || [])));
   function isBNCampaign(c){
     if(REGULAR_CAMPAIGNS.has(c)) return false;
     if(/black/i.test(c) || hasBNMark(c)) return true;
     const p = bnProductOf(c);
     return !!(p && p.exclusive);
   }
-  const isBNRow = r => isBNCampaign(r.c) || /black/i.test(r.a || '');
+  // produto com "until": tudo da campanha dele até essa data é Black November; depois, nada é (vira verba regular)
+  const isBNRow = r => {
+    const p = bnProductOf(r.c);
+    if(p && p.until) return r.d <= p.until;
+    return isBNCampaign(r.c) || /black/i.test(r.a || '');
+  };
   // gasto Black November dentro das campanhas de um produto regular (para tirar da verba regular)
   function bnSpendInCampaigns(campaigns, fromIso, toIso){
     const set = new Set(campaigns);
@@ -1579,7 +1589,8 @@
         <circle class="ring-fill" cx="20" cy="20" r="${RING_R}" style="stroke:${color};stroke-dasharray:${RING_C} ${RING_C};stroke-dashoffset:${RING_C*(1-Math.max(0,Math.min(100,pct))/100)}"></circle>
         <text class="ring-label" x="20" y="24" text-anchor="middle">${pct}%</text></svg></div>`;
     let tot = {budget:0, spend:0, today:0, leads:0};
-    const rows = BN_PRODUCTS.map(p => {
+    // encerrado:true = produto da promoção já pausado: sai só da aba Verbas (continua na aba Produtos)
+    const rows = BN_PRODUCTS.filter(p => !p.encerrado).map(p => {
       const a = acc.get(p), saldo = p.budget - a.spend;
       tot.budget += p.budget; tot.spend += a.spend; tot.today += a.today; tot.leads += a.leads;
       const pct = p.budget > 0 ? Math.round(100*a.spend/p.budget) : 0;
@@ -1904,10 +1915,11 @@
     // produtos com "match": todas as campanhas com esse trecho no nome que NÃO são de Black November
     PRODUCTS.forEach(p => {
       if(!p.match) return;
-      const found = Object.keys(all).filter(c => normKey(c).includes(p.match) && !hasBNMark(c) && !/black/i.test(c)).sort();
+      // com verbaFrom, a campanha pode ser a mesma da promoção (com ou sem "BN" no nome): o corte é pela data
+      const found = Object.keys(all).filter(c => normKey(c).includes(p.match) && (p.verbaFrom || (!hasBNMark(c) && !/black/i.test(c)))).sort();
       if(found.length){ p.campaign = found[0]; p.alsoCampaigns = found.slice(1); found.forEach(c => REGULAR_CAMPAIGNS.add(c)); }
     });
-    PRODUCTS.forEach(p => {
+    PRODUCTS.concat(RETIRED_PRODUCTS).forEach(p => {
       const docs = [p.campaign].concat(p.alsoCampaigns || []).map(c => all[c]).filter(Boolean);
       if(!docs.length){ metricsCache[p.slug] = undefined; return; }
       const byDay = {}, breakdown = {};
@@ -1926,14 +1938,14 @@
       });
       metricsCache[p.slug] = { campaign: p.campaign, daily: Object.values(byDay).sort((a,b) => a.d < b.d ? -1 : 1), breakdown };
     });
-    const claimed = new Set(PRODUCTS.flatMap(p => [p.campaign].concat(p.alsoCampaigns || [])));
+    const claimed = new Set(PRODUCTS.concat(RETIRED_PRODUCTS).flatMap(p => [p.campaign].concat(p.alsoCampaigns || [])));
     const extras = Object.keys(all).filter(c => !claimed.has(c)).sort().map((c, i) => {
       const slug = 'enc-' + i;
       metricsCache[slug] = all[c];
       const bn = isBNCampaign(c);
       return { slug, label: prettyCampaignName(c) + (bn ? ' (Black November)' : ''), campaign: c, encerrada: true, bn };
     });
-    OVERVIEW = PRODUCTS.concat(extras);
+    OVERVIEW = PRODUCTS.concat(RETIRED_PRODUCTS, extras);
     REACH = raw.reach || {};
     TOP_ADS = raw.topAds || {};
     BN = raw.blackNovember || BN;
@@ -1941,8 +1953,10 @@
     // (mais completa); conjuntos "(BLACK NOVEMBER)" dentro de campanhas regulares vêm da série por conjunto.
     const bnRows = [];
     Object.entries(all).forEach(([c, doc]) => {
-      if(!isBNCampaign(c)) return;
-      (doc.daily || []).forEach(r => { if(r.d >= BN.from && r.d <= BN.to) bnRows.push({ d:r.d, c, a:'', spend:r.spend||0, leads:r.leads||0 }); });
+      const bp = bnProductOf(c), until = (bp && bp.until) || null;
+      if(!isBNCampaign(c) && !until) return;
+      const to = until && until < BN.to ? until : BN.to;
+      (doc.daily || []).forEach(r => { if(r.d >= BN.from && r.d <= to) bnRows.push({ d:r.d, c, a:'', spend:r.spend||0, leads:r.leads||0 }); });
     });
     (BN.rows || []).forEach(r => { if(!isBNCampaign(r.c) && /black/i.test(r.a || '')) bnRows.push(r); });
     BN = Object.assign({}, BN, { rows: bnRows });

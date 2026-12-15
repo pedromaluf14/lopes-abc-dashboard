@@ -839,7 +839,7 @@
     { label:'Wine',               budget:2175.00, keys:['wine'], exclusive:true },
     { label:'Home Park Jardim',   budget:2175.00, keys:['homepark'], exclusive:true , encerrado:true },
     { label:'Ilha de Santorino',  budget:2175.00, keys:['ilhadesantorin','ilhasantorin'], exclusive:true , encerrado:true },
-    { label:'Ilha de Murano',     budget:2175.00, keys:['ilhademurano','ilhamurano'] },   // só conjuntos "(BLACK NOVEMBER)"
+    { label:'Ilha de Murano',     budget:2175.00, keys:['ilhademurano','ilhamurano'] , encerrado:true },   // só conjuntos "(BLACK NOVEMBER)" · fora da aba Verbas desde 15/12/2026
   ];
   let BN = { from:'2026-11-01', to:'2026-12-31', rows:[] }; // promoção até 10/12; quem tem saldo BN segue contando até a verba acabar
   const normKey = s => String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');

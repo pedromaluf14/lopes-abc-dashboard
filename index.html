@@ -743,7 +743,7 @@
     { slug:'motiro-parque-central', label:'Motiró Parque Central',  campaign:'FB-STO-INC-LUZIAC_MotiroParqueCentral-STA_emp_000242_prod_REM21670', seedTotal:18080 },
     // Le Rêve: verba regular a partir de 10/12/2026. A campanha é achada pelo nome ("LeReve", sem "BN"/"Black");
     // a campanha BN da Black November continua só na Black November. Investido conta a partir de verbaFrom.
-    { slug:'le-reve',               label:'Le Rêve',                campaign:'(aguardando campanha Le Rêve)', match:'lereve', verbaFrom:'2026-12-10', seedTotal:1740 },
+    { slug:'le-reve',               label:'Le Rêve',                campaign:'(aguardando campanha Le Rêve)', match:'lereve', verbaFrom:'2026-12-10', seedTotal:3480 },
   ];
   // Produtos tirados do painel principal (Resumo, Produtos, Verbas), mas cujas campanhas continuam
   // sendo regulares (não viram Black November) e seguem somando na Visão geral como "encerrada".
@@ -789,17 +789,22 @@
   // conforme informado pelo cliente. Atualizado pelo time via chat a cada novo
   // aporte. Padrão: renovação dia 10 de cada mês; alguns produtos recebem
   // adiantado e ficam com a data mais à frente que os demais.
+  // Início do ciclo atual (data do último aporte). Se não houver, o ciclo começa no mesmo dia do mês anterior à "Válida até".
+  const VERBA_CYCLE_FROM = {
+    'start-joy':'2026-12-10', 'landscape':'2026-12-10', 'opera':'2026-12-10', 'portugal':'2026-12-10',
+    'ita-jardim':'2026-12-10', 'meritt':'2026-12-10', 'motiro-parque-central':'2026-12-10', 'le-reve':'2026-12-10',
+  };
   const VERBA_VALID_UNTIL = {
-    // 10/12/2026: aportes de dezembro lançados (líquido de 13% de imposto do Meta)
-    'start-joy':             '2027-01-10',
-    'landscape':             '2027-01-10',
+    // 10/12/2026: aportes de dezembro lançados (líquido de 13% de imposto do Meta) · prazo retificado pela Lopes em 15/12: até 01/02/2027
+    'start-joy':             '2027-02-01',
+    'landscape':             '2027-02-01',
     'ilha-murano':           '2026-11-10',
-    'opera':                 '2027-01-10',
-    'portugal':              '2027-01-10',
-    'ita-jardim':            '2027-01-10',
-    'meritt':                '2027-01-10',
-    'motiro-parque-central': '2027-01-10',
-    'le-reve':               '2027-01-10',
+    'opera':                 '2027-02-01',
+    'portugal':              '2027-02-01',
+    'ita-jardim':            '2027-02-01',
+    'meritt':                '2027-02-01',
+    'motiro-parque-central': '2027-02-01',
+    'le-reve':               '2027-02-01',
   };
   const BRL = n => (n||0).toLocaleString('pt-BR', {style:'currency', currency:'BRL'});
   const INT = n => Math.round(n||0).toLocaleString('pt-BR');
@@ -1422,7 +1427,8 @@
     const endIso = VERBA_VALID_UNTIL[slug];
     if(!endIso){ const s = cycleStart(); return { start: s, startIso: cycleStartISO(), end: new Date(s.getFullYear(), s.getMonth()+1, s.getDate(), 23, 59, 59), endIso: null }; }
     const [y,m,d] = endIso.split('-').map(Number);
-    const start = new Date(y, m-2, d);   // mesmo dia, mês anterior
+    const fromIso = VERBA_CYCLE_FROM[slug];
+    const start = fromIso ? new Date(fromIso + 'T00:00:00') : new Date(y, m-2, d);   // início informado ou mesmo dia do mês anterior
     return { start, startIso: start.toLocaleDateString('sv-SE'), end: new Date(y, m-1, d, 23, 59, 59), endIso };
   }
 

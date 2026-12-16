@@ -744,12 +744,11 @@
     // Le Rêve: verba regular a partir de 10/12/2026. A campanha é achada pelo nome ("LeReve", sem "BN"/"Black");
     // a campanha BN da Black November continua só na Black November. Investido conta a partir de verbaFrom.
     { slug:'le-reve',               label:'Le Rêve',                campaign:'(aguardando campanha Le Rêve)', match:'lereve', verbaFrom:'2026-12-10', seedTotal:3480 },
+    { slug:'ilha-murano',           label:'Ilha Murano',            campaign:'FB-STO-INC-LUZIAC_IlhaMurano-STA_emp_000242_prod_REM22567', alsoCampaigns:['FB-STO-INC-BN-LUZIAC_IlhaMurano-STA_emp_000242_prod_REM22567'], seedTotal:21503 }, // campanha renomeada com "BN" em nov/2026: continua sendo do produto; só os conjuntos "(BLACK NOVEMBER)" vão para a verba da promoção · 16/12/2026: +R$ 1.000 (R$ 870 líquido), volta ao painel
   ];
   // Produtos tirados do painel principal (Resumo, Produtos, Verbas), mas cujas campanhas continuam
   // sendo regulares (não viram Black November) e seguem somando na Visão geral como "encerrada".
-  // Ilha Murano: removido do painel principal em 11/12/2026; os conjuntos "(BLACK NOVEMBER)" seguem na aba Black November.
   const RETIRED_PRODUCTS = [
-    { slug:'ilha-murano',           label:'Ilha Murano',            campaign:'FB-STO-INC-LUZIAC_IlhaMurano-STA_emp_000242_prod_REM22567', alsoCampaigns:['FB-STO-INC-BN-LUZIAC_IlhaMurano-STA_emp_000242_prod_REM22567'], seedTotal:20633, encerrada:true }, // campanha renomeada com "BN" em nov/2026: continua sendo do produto; só os conjuntos "(BLACK NOVEMBER)" vão para a verba da promoção
   ];
 
   // Gasto acumulado em campanhas anteriores a 2026 (fora do período que puxamos do
@@ -793,12 +792,13 @@
   const VERBA_CYCLE_FROM = {
     'start-joy':'2026-12-10', 'landscape':'2026-12-10', 'opera':'2026-12-10', 'portugal':'2026-12-10',
     'ita-jardim':'2026-12-10', 'meritt':'2026-12-10', 'motiro-parque-central':'2026-12-10', 'le-reve':'2026-12-10',
+    'ilha-murano':'2026-12-16',
   };
   const VERBA_VALID_UNTIL = {
     // 10/12/2026: aportes de dezembro lançados (líquido de 13% de imposto do Meta) · prazo retificado pela Lopes em 15/12: até 01/02/2027
     'start-joy':             '2027-02-01',
     'landscape':             '2027-02-01',
-    'ilha-murano':           '2026-11-10',
+    'ilha-murano':           '2027-02-01', // aporte de 16/12/2026
     'opera':                 '2027-02-01',
     'portugal':              '2027-02-01',
     'ita-jardim':            '2027-02-01',

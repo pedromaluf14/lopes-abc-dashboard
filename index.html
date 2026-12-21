@@ -697,29 +697,6 @@
       </div>
     </div>
 
-    <div class="panel bn-panel">
-      <div class="bn-head">
-        <span class="bn-tag">BLACK NOVEMBER</span>
-        <span class="bn-period">Verba da promoção · <span id="bnPeriod">01/11/2026 a 10/12/2026</span></span>
-      </div>
-      <div class="panel-sub" style="margin:10px 0 10px">Verba separada da verba regular. Investido = campanhas dos produtos novos da promoção, campanhas com <b>“BN”</b> no nome e conjuntos com <b>“Black November”</b> no nome · esse gasto <b>não</b> entra na verba regular do produto (ex.: Ilha de Murano) · Progresso = quanto da verba da promoção já foi gasto (verde < 50% · amarelo 50–79% · vermelho 80%+) · “aguardando” = ainda sem veiculação de Black November</div>
-      <div style="overflow-x:auto;">
-        <table>
-          <thead>
-            <tr>
-              <th>Produto</th>
-              <th class="num-col">Verba BN</th>
-              <th class="num-col">Investido</th>
-              <th class="num-col">Gasto hoje</th>
-              <th class="num-col">Saldo</th>
-              <th class="num-col">Leads</th>
-              <th>Progresso</th>
-            </tr>
-          </thead>
-          <tbody id="bnBody"></tbody>
-        </table>
-      </div>
-    </div>
   </div>
 
   <footer>
@@ -1513,7 +1490,7 @@
       const cs = prodCampaigns(p.slug), today = todayLocal();
       paintVerbaRow(p.slug, ytdSpend(p.slug) - bnSpendInCampaigns(cs, p.verbaFrom), Math.max(0, todaySpend(p.slug) - bnSpendInCampaigns(cs, today, today)));
     });
-    renderBlackNovember();
+    // 21/12/2026: quadro Black November removido da aba Verbas (a promoção acabou)
   }
 
   function renderBlackNovember(){
